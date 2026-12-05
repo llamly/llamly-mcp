@@ -918,6 +918,19 @@ final class Engine
 				self::setAborted($operationId, 'object_not_found', $type, $objectId);
 				return self::error('object_not_found', __('The requested item was not found.', 'llamly'), 404);
 			}
+			// LLP-505: a hash of another kind of item (e.g. the be1_ Elementor hash of builder_read_page sent to
+			// wp_update_post) is not a stale read: say which hash this tool takes instead of asking for a new read.
+			$sentPrefix = preg_match('/^([a-z0-9]{1,4})_/', (string) $w['expected'], $sent) ? $sent[1] : '';
+			if (!$w['inverse'] && $sentPrefix !== '' && $sentPrefix !== $adapter->prefix()) {
+				self::setAborted($operationId, 'stale_revision', $type, $objectId);
+				return self::error('stale_revision', sprintf(
+					/* translators: 1: hash prefix this tool takes (for example p2), 2: kind of item (for example post), 3: prefix of the hash that was sent. */
+					__('This tool takes the %1$s_ revision hash of a %2$s (revision_hash from the read tool). The hash sent (%3$s_...) belongs to another kind of item, so nothing was changed.', 'llamly'),
+					$adapter->prefix(),
+					$type,
+					$sentPrefix
+				), 409);
+			}
 			if (!hash_equals($w['expected'], (string) $currentHash)) {
 				self::setAborted($operationId, 'stale_revision', $type, $objectId);
 				return self::error('stale_revision', $w['inverse']

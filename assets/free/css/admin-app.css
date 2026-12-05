@@ -1,8 +1,10 @@
 /* Llamly Free · glue between the design stylesheets (tokens, llamly and one file per tab) and WP admin.
    Integration adjustments only: the look comes from the design stylesheets. */
 
-/* The app fills the admin content area edge to edge, as in the approved design. */
+/* The app fills the admin content area edge to edge, as in the approved design. LLP-510 F6: at least 32px between the
+   end of the app and the admin footer on every tab, on top of the bottom padding of .ll-main (Llamly > Upgrade unchanged). */
 .llamly-admin-wrap { margin: 0 0 0 -20px; }
+.llamly-admin-wrap:not(.llamly-pro-wrap) { padding-bottom: 32px; }
 .llamly-admin-wrap > h1.screen-reader-text + .llamly { margin-top: 0; }
 @media (max-width: 782px) {
   .llamly-admin-wrap { margin-left: -10px; }

@@ -1,18 +1,18 @@
-=== Llamly MCP - AI Agent with ChatGPT & Claude ===
+=== Llamly AI – MCP Server for Claude & ChatGPT ===
 Contributors: dotrex
-Tags: mcp, ai-agent, chatgpt, claude, model-context-protocol
+Tags: mcp, mcp-server, model-context-protocol, ai-agent, claude
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Manage your site with ChatGPT, Claude or any AI subscription you already have. Free WordPress MCP server with undo and approvals.
+Free WordPress MCP server for the AI agent you already pay for, like Claude or ChatGPT. No relay in between. Undo and approvals built in.
 
 == Description ==
 
-Llamly MCP connects your WordPress site to the AI you already use: ChatGPT, Claude, Codex, Cursor and other AI agents. Ask in plain language and your agent writes, edits and organizes the site for you, with your WordPress content permissions, a full change history and undo. It is a free WordPress MCP server (Model Context Protocol) that runs inside your own site: no relay, no Llamly server in between, no Llamly account and no API key from an AI provider.
+Llamly is a free WordPress MCP server (Model Context Protocol) that turns the AI subscription you already have into an AI agent for WordPress. Connect WordPress to Claude, connect ChatGPT to WordPress, or add Codex, Cursor and other AI agents. Ask in plain language and your agent writes, edits and organizes the site, using your WordPress content permissions, a full change history and undo. It runs inside your own site: no relay, no Llamly server in between, no Llamly account and no API key from an AI provider.
 
 https://www.youtube.com/watch?v=mJwEgav2r40
 
@@ -26,7 +26,18 @@ https://www.youtube.com/watch?v=mJwEgav2r40
 * **Your data stays on your site**: self-hosted, no account, no relay. Your AI app connects to your site, and Llamly sends nothing out unless you opt in to the optional usage statistics (see External services).
 * **Ready in a few minutes**: a step-by-step recipe for each app with your site address already filled in, an "Add to Claude" button, and a Doctor that checks your server and tells you what to ask your host.
 
-Ask things like "publish the three drafts about our new service", "find every image without alt text and fill it in", "add a FAQ section to the pricing page", "move Contact to the end of the main menu" or "undo the last change you made", and your agent does it on your site.
+Ask things like:
+
+* "Publish the three drafts about our new service."
+* "Our price went from $49 to $59. Update it on every page that mentions it."
+* "Find every image without alt text and fill it in."
+* "Add a FAQ section to the pricing page, answering the five questions clients ask most."
+* "Turn these meeting notes into a blog post draft, with headings, a category and tags."
+* "Create a Team page with the same layout as the About page."
+* "Change the button color across the site to our new brand blue."
+* "Approve the real comments from this week and trash the spam."
+* "Move Contact to the end of the main menu."
+* "Undo the last change you made."
 
 = What is a WordPress MCP server? =
 
@@ -142,9 +153,13 @@ After the first request, the Connections tab marks the app as connected and the 
 
 A plugin that lets AI apps act on your site through the Model Context Protocol (MCP), the open standard that ChatGPT, Claude, Cursor and other agents use to call external tools. Llamly MCP turns your WordPress site into one of those tools, so your agent can publish, edit and organize things directly instead of telling you what to click.
 
-= How do I connect ChatGPT to my WordPress site? =
+= How is Llamly different from other WordPress MCP plugins? =
 
-Install Llamly MCP, open Llamly > Connections and pick ChatGPT. On chatgpt.com, turn on Developer mode in Settings > Security and login, add a custom MCP server with your Llamly endpoint and OAuth authentication, and approve access on your site. It needs a Plus, Pro, Business, Enterprise or Edu plan and a public HTTPS site.
+Llamly has no relay and no usage meter. Your AI app talks straight to your site, and the only limit is the rate limit per connection that you set. It has no AI of its own, so you use the subscription you already pay for, such as ChatGPT or Claude, with no API key from an AI provider. The agent works with your content permissions: whatever the user's role, it never changes site settings, users, plugins, themes or code. And you stay in charge. Changes go to a journal with undo and redo, safe mode makes the agent confirm before it deletes, and an optional approval queue holds publishing until you approve it in wp-admin.
+
+= How do I connect ChatGPT to WordPress? =
+
+Install Llamly, open Llamly > Connections and pick ChatGPT. On chatgpt.com, turn on Developer mode in Settings > Security and login, add a custom MCP server with your Llamly endpoint as the server URL and OAuth authentication, then approve access on your site. ChatGPT signs in with OAuth, so no key is needed. You need a ChatGPT plan with developer mode (Plus, Pro, Business, Enterprise or Edu) and your site on a public HTTPS address.
 
 = How do I connect Claude to my WordPress site? =
 
@@ -158,7 +173,7 @@ No. Llamly does not call any AI model. You use the AI app you already have, on i
 
 Yes. This plugin is free and licensed GPLv2 or later. Llamly does not meter requests; the only limit is the rate limit per connection you set in Settings.
 
-Llamly Pro is an optional, paid add-on with extra modules for your agent. The first one, Llamly Builder, builds pages in Elementor and in the block editor. Nothing in this plugin is locked or needs Llamly Pro.
+Llamly Pro is the Pro version of Llamly, with every feature. Its first modules build pages in Elementor and in the block editor. Everything in this plugin stays free and works without Llamly Pro.
 
 = Do I need a Llamly account? =
 
@@ -240,19 +255,21 @@ Expired rows are removed by a daily WordPress cron event. Llamly sets no cookies
 
 == External services ==
 
-Llamly includes the Freemius SDK (https://freemius.com), which Llamly uses for optional usage statistics and to offer the Llamly Pro add-on. It connects to `api.freemius.com` and `wp.freemius.com`.
+Llamly includes the Freemius SDK (https://freemius.com), which Llamly uses for optional usage statistics and to offer Llamly Pro. It connects to `api.freemius.com` and `wp.freemius.com`.
 
 * **Before you choose, and if you skip:** the Llamly screen shows an opt-in screen once, with "Allow & Continue" and "Skip". Nothing is sent to Freemius before you click "Allow & Continue". If you click "Skip", nothing is sent and every feature of Llamly keeps working exactly the same; you can opt in later from the plugin's row on the Plugins screen.
 * **After you click "Allow & Continue":** your browser sends the opt-in to `wp.freemius.com`, and from then on the site reports to `api.freemius.com`: your first and last name and email address as an administrator, the site URL, title and language, the WordPress, PHP, Llamly and SDK versions, Llamly events (activation, deactivation, uninstall, version updates) and the names, slugs and versions of the installed plugins and themes. The opt-in screen lists these before you agree. Freemius may then email you security and feature updates, educational content and occasional offers, as the opt-in screen says. After opting in, Llamly > Account shows what is shared and lets you opt out.
 * **Deactivation feedback:** when you deactivate Llamly, an optional form asks why. If you send it, the reason you chose (and any text you wrote) is sent to Freemius, anonymously if you did not opt in. You can skip the form.
-* **Llamly Pro plans:** Llamly > Llamly Pro asks `api.freemius.com` for the plans (sending the site URL) only after you click "Show plans and prices", or while you are opted in. "Buy" opens `checkout.freemius.com` in a new tab.
+* **Llamly Pro plans:** the Llamly > Llamly Pro page shows fixed prices and sends nothing when it opens. "Buy" opens `checkout.freemius.com` in a new tab.
 * Nothing from your posts, pages, media, connections, keys, logs or the change journal is ever sent.
 
 Freemius terms of service: https://freemius.com/terms/ · Freemius privacy policy: https://freemius.com/privacy/
 
+Llamly > Llamly Pro shows a demo video of Llamly Pro hosted on YouTube (https://www.youtube.com). Opening the page loads only a local cover image; the video player from `www.youtube-nocookie.com` loads only after you click the cover, and YouTube then receives your IP address and browser details like any embedded video. YouTube terms of service: https://www.youtube.com/t/terms · Google privacy policy: https://policies.google.com/privacy
+
 == Source code ==
 
-Every JavaScript and CSS file in this plugin is its own human-readable source, not minified and not generated: there is no build step. `assets/free/js/admin.js` (the admin screens), `assets/free/js/editor-guard.js` (block editor guard) and `assets/free/js/icons.js` (the SVG markup of the icons, from Lucide and Simple Icons, see THIRD-PARTY-NOTICES.txt) are loaded as they are, and the CSS in `assets/free/css/` likewise. The PHP code is in `src/Free/`.
+Every JavaScript and CSS file in this plugin is its own human-readable source, not minified and not generated: there is no build step. `assets/free/js/admin.js` (the admin screens), `assets/free/js/editor-guard.js` (block editor guard), `assets/free/js/pro.js` (plays the demo video on Llamly > Llamly Pro after a click) and `assets/free/js/icons.js` (the SVG markup of the icons, from Lucide and Simple Icons, see THIRD-PARTY-NOTICES.txt) are loaded as they are, and the CSS in `assets/free/css/` likewise. The PHP code is in `src/Free/`.
 
 == Limitations ==
 
@@ -275,17 +292,25 @@ Every JavaScript and CSS file in this plugin is its own human-readable source, n
 
 == Changelog ==
 
+= 1.1.2 =
+* New Llamly > Llamly Pro page and informational cards in Settings and Connections; optional, dismissible review request after the first AI change.
+* Security: deleting a WordPress user (in wp-admin, with WP-CLI or by any code) now revokes every Llamly access key and app connection of that user, and each revocation shows in Logs with the reason. Restoring the user does not bring an old key back; the user connects again. A key whose user no longer exists is refused.
+* Fix: names with "&" (for example a display name "Fern & Fig") showed as "&amp;" in Connections and in Edit access.
+* When an agent sends wp_update_post the revision hash of another kind of item (for example the Elementor hash from a builder read), the refusal now says which hash the tool takes and that nothing was changed, instead of asking to read the post again.
+* Llamly Pro page: the plans and prices now show on the page, with nothing sent to Freemius when it opens. The "Show plans and prices" button is gone, and the page has a 7-day money-back guarantee note and a FAQ.
+* Llamly Pro while it is not active: an "Upgrade" item in the Llamly menu and an "Upgrade to PRO" button in the Llamly tabs; the upgrade card can be minimized to one line instead of dismissed; About lists what Llamly Pro does, with a link to its page, and shows Llamly Pro as one item with its modules while it is active.
+
 = 1.1.1 =
-* New Llamly > Llamly Pro page while the optional Llamly Pro add-on is not active: what it is, its plans and prices from Freemius, and a link to the Freemius checkout. The page asks Freemius for the plans only after you click, or after you opted in. A "Get Llamly Pro" link in the Plugins row and the About card point to it.
+* New Llamly > Llamly Pro page while Llamly Pro is not active: what it is, its plans and prices from Freemius, and a link to the Freemius checkout. The page asks Freemius for the plans only after you click, or after you opted in. A "Get Llamly Pro" link in the Plugins row and the About card point to it.
 * Readme: the third tutorial video, and a short note on Llamly Pro.
-* While the optional Llamly Pro add-on is not active, the connected agent learns what Llamly Pro adds, so it can mention it once when a request needs it and offer what Llamly can do instead. A refusal Llamly Pro covers (for example editing an Elementor page) says so in one line. Nothing is shown in wp-admin and no feature of Llamly is locked.
+* While Llamly Pro is not active, the connected agent learns what Llamly Pro adds, so it can mention it once when a request needs it and offer what Llamly can do instead. A refusal Llamly Pro covers (for example editing an Elementor page) says so in one line. Nothing is shown in wp-admin and every feature of Llamly stays free.
 * When the connected agent cannot change the site settings (site title, homepage and the other Settings > General and Settings > Reading options), it now tells you so and gives you the direct links to those screens (wp_site_info returns them).
 * Fix: connecting Claude and other OAuth apps failed on sites with plain permalinks (the WordPress default), because the OAuth discovery addresses under /.well-known/ answered with the home page. They now answer in every permalink mode, with or without a trailing slash. The Doctor explains when the web server does not pass these addresses to WordPress.
 * Connections: a "Didn't work? Try another way" line under "Add to Claude", with the steps for Claude Team and Enterprise accounts (the organization owner adds the connector first) and the option to connect from Claude Code or Codex with an access key. After the click, the page shows how far the app got and says so when it has not reached the site after 3 minutes. An attempt that did not finish shows in Logs with the step where it stopped. All of this stays on your site.
 
 = 1.1.0 =
 * Optional, opt-in usage and diagnostic statistics through Freemius. Nothing is sent without an administrator's consent ("Allow & Continue" on the Llamly screen). "Skip" keeps every feature working exactly the same. See External services.
-* About: a Llamly Pro card. Llamly Pro will be a separate add-on and is coming soon; nothing in Llamly is locked.
+* About: a Llamly Pro card. Llamly Pro, the Pro version of Llamly, is coming soon; everything in Llamly stays free.
 * Uninstall keeps the same rules, tells the Freemius SDK about the uninstall (sent only if you opted in or sent deactivation feedback), and also removes what the Freemius SDK stored about Llamly.
 * Readme: tutorial videos.
 
@@ -320,11 +345,14 @@ First public release on WordPress.org. It summarizes the changes since the 0.1.0
 
 == Upgrade Notice ==
 
+= 1.1.2 =
+Security fix: deleting a user now revokes that user's Llamly keys and app connections. Also fixes "&amp;" in names on the Connections screen.
+
 = 1.1.1 =
-Fixes connecting Claude and other apps on sites with plain permalinks. Adds a Llamly Pro page with the optional add-on's plans; nothing is sent to Freemius until you click there or opt in.
+Fixes connecting Claude and other apps on sites with plain permalinks. Adds a Llamly Pro page with its plans; nothing is sent to Freemius until you click there or opt in.
 
 = 1.1.0 =
-Optional, opt-in usage statistics through Freemius: nothing is sent without your consent, and Skip keeps everything working. Llamly Pro add-on coming soon.
+Optional, opt-in usage statistics through Freemius: nothing is sent without your consent, and Skip keeps everything working. Llamly Pro coming soon.
 
 = 1.0.3 =
 The MCP endpoint authenticates in its REST permission callback. Translations now come from translate.wordpress.org.

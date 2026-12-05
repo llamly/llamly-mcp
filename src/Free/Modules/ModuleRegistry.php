@@ -249,8 +249,8 @@ final class ModuleRegistry
 	{
 		return new \WP_Error(
 			'module_unavailable',
-			/* translators: %s: add-on name. */
-			sprintf(__('This change was made by the add-on “%s”, which is not active. Activate it to undo or redo this change.', 'llamly'), $owner['label']),
+			/* translators: %s: module name. */
+			sprintf(__('This change was made by the module “%s”, which is not active. Activate it to undo or redo this change.', 'llamly'), $owner['label']),
 			['status' => 409, 'module' => $owner['id']]
 		);
 	}

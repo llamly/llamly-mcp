@@ -50,6 +50,10 @@ final class Authenticator
 			}
 			return $auth;
 		}
+		// LLP-498: a credential whose user no longer exists is refused even if its revocation did not run.
+		if (!get_userdata((int) $auth['user_id'])) {
+			return self::failure($request, 'user_missing', substr($token, 0, 8), new \WP_Error('unauthorized', __('The bearer token is invalid or revoked.', 'llamly'), ['status' => 401]));
+		}
 
 		$limit = max(10, min(1000, (int) $settings['rate_limit_per_minute']));
 		if (!RateLimiter::allow('credential:' . $auth['credential_key'], $limit)) {

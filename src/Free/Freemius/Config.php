@@ -92,7 +92,7 @@ final class Config
 		return $this->state === self::READY ? (string) ($this->values['upgrade_url'] ?? '') : '';
 	}
 
-	/** Freemius id of the Llamly Pro add-on (Llamly > Llamly Pro reads its plans), or '' (none, or settings not ready). */
+	/** Freemius id of the Llamly Pro add-on (Llamly > Llamly Pro links to its checkout), or '' (none, or settings not ready). */
 	public function proAddonId(): string
 	{
 		return $this->state === self::READY ? (string) ($this->values['pro_addon_id'] ?? '') : '';
@@ -102,7 +102,11 @@ final class Config
 	 * Arguments of fs_dynamic_init(): the free WordPress.org plugin (is_org_compliant), no paid plan of its own; Llamly
 	 * Pro is a paid add-on (has_addons). No pricing, add-ons, support or contact pages of the SDK: Llamly Pro has its
 	 * own page in Llamly (Admin\ProPage, LLP-462), because the SDK add-ons page asks Freemius for data as soon as it
-	 * opens. The Account page only appears after an opt-in, so the administrator can see and change what is shared.
+	 * opens. The SDK pricing page (LLP-510 F3, checked on SDK 2.13.5) is not an option either: it always shows the
+	 * plans of this product (plugin_id from the URL is overwritten, pricing.json is read in Llamly's own scope), so it
+	 * cannot list the Llamly Pro prices, and it only appears with has_paid_plans, which the free plugin must not set. So
+	 * Llamly > Llamly Pro shows the prices fixed in ProPage::PLANS and asks Freemius for nothing (LLP-510 F4).
+	 * The Account page only appears after an opt-in, so the administrator can see and change what is shared.
 	 *
 	 * @return array<string,mixed>
 	 */

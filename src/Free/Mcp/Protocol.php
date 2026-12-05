@@ -253,7 +253,7 @@ final class Protocol
 			return $text;
 		}
 		// Active add-ons this connection can use: their own guide, so an agent that was never told about them still finds them.
-		$text .= "Add-ons active on this site (prefer their tools when the request fits them):\n";
+		$text .= "Modules active on this site (prefer their tools when the request fits them):\n";
 		$writers = [];
 		foreach ($guides as $guide) {
 			$text .= '- ' . $guide['label'] . ' (category ' . $guide['id'] . ')' . ($guide['instructions'] !== '' ? ': ' . $guide['instructions'] : '.') . "\n";

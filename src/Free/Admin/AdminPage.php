@@ -23,6 +23,7 @@ final class AdminPage
 		}
 		add_action('admin_menu', [self::class, 'registerMenu']);
 		ProPage::registerHooks();
+		Promo::registerHooks();
 		add_action('admin_enqueue_scripts', [self::class, 'menuIconStyle']);
 		add_action('admin_enqueue_scripts', [self::class, 'enqueueAssets']);
 		add_action('admin_post_llamly_free_install_schema', [self::class, 'installSchema']);
@@ -143,9 +144,9 @@ final class AdminPage
 			return;
 		}
 
-		$assetVersion = defined('LLAMLY_FREE_VERSION') ? LLAMLY_FREE_VERSION : '1.1.1';
+		$assetVersion = defined('LLAMLY_FREE_VERSION') ? LLAMLY_FREE_VERSION : '1.1.2';
 		$base = LLAMLY_FREE_ASSET_URL;
-		foreach (['tokens', 'llamly', 'connections', 'activity', 'logs', 'settings', 'about', 'admin-app'] as $style) {
+		foreach (['tokens', 'llamly', 'connections', 'activity', 'logs', 'settings', 'about', 'admin-app', 'promo'] as $style) {
 			wp_enqueue_style('llamly-free-' . $style, $base . 'css/' . $style . '.css', [], $assetVersion);
 		}
 		wp_enqueue_script('llamly-free-icons', $base . 'js/icons.js', [], $assetVersion, true);
@@ -165,11 +166,20 @@ final class AdminPage
 			'adminUrl' => esc_url_raw(admin_url()),
 			'exportLogsUrl' => wp_nonce_url(admin_url('admin-post.php?action=llamly_free_export_logs'), 'llamly_free_export_logs'),
 			'sections' => self::sectionsForCurrentUser(),
-			'pro' => ['page' => ProPage::available() ? esc_url_raw(ProPage::url()) : '', 'active' => self::proActive()],
+			// LLP-510: the Upgrade to PRO button of the tabs, "What Llamly Pro can do" in About (page, upgrade: only while
+			// Llamly Pro is not active) and the Llamly Pro item of Modules (active, version). Settings has no Llamly Pro rows (F9).
+			'pro' => [
+				'page' => ProPage::available() ? esc_url_raw(ProPage::url()) : '',
+				'active' => self::proActive(),
+				'upgrade' => ProPage::available() ? esc_url_raw(Promo::upgradeUrl()) : '',
+				'version' => self::proActive() ? (string) constant('LLAMLY_PRO_VERSION') : '',
+			],
+			// LLP-510: the Llamly Pro upgrade card and the review request, built and escaped on the server (Promo).
+			'promo' => Promo::cards(),
 			'site' => [
-				'name' => wp_strip_all_tags(get_bloginfo('name')),
+				'name' => AdminController::plainText((string) get_bloginfo('name')),
 				'host' => (string) wp_parse_url(home_url('/'), PHP_URL_HOST),
-				'user' => wp_strip_all_tags(wp_get_current_user()->display_name),
+				'user' => AdminController::plainText((string) wp_get_current_user()->display_name),
 			],
 		]);
 	}

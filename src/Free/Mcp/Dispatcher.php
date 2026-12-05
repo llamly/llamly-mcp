@@ -71,7 +71,7 @@ final class Dispatcher
 				$notes[] = $guide['id'] . ' (' . $guide['label'] . ($guide['category'] !== '' ? ': ' . rtrim($guide['category'], '.') : '') . ')';
 			}
 		}
-		return $notes ? ' Add-on categories: ' . implode('; ', $notes) . '.' : '';
+		return $notes ? ' Module categories: ' . implode('; ', $notes) . '.' : '';
 	}
 
 	/**

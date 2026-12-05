@@ -375,13 +375,27 @@
 				' aria-current="page"' : '') + '>' + esc(t.label) + (count ? '<span class="ll-tab__count">' + esc(count) + '</span>' :
 				'') + '</a>';
 		}).join('');
+		const upgrade = proUpgradeUrl();
 		return '<header class="ll-header"><div class="ll-header__inner"><div class="ll-header__top">' +
 			'<a class="ll-brand" href="' + esc(tabHref('connections')) + '" data-tab="connections" aria-label="' + esc(__('Llamly, home', 'llamly')) + '">' +
 			'<span class="ll-brand__mark"><img src="' + esc(asset('assets/brand/llamly-mark.svg')) + '" alt=""></span>' +
 			'<span class="ll-brand__word">' + (window.LLAMLY_FREE_BRAND_WORDMARK || 'Llamly') + '</span></a>' +
 			'<div class="ll-header__status">' + status + '</div></div>' +
-			'<nav class="ll-tabs" aria-label="' + esc(__('Llamly sections', 'llamly')) + '">' + nav + '</nav></div></header>';
+			'<div class="ll-tabs-row"><nav class="ll-tabs" aria-label="' + esc(__('Llamly sections', 'llamly')) + '">' + nav + '</nav>' +
+			(upgrade ? '<a class="ll-upgrade-btn" href="' + esc(upgrade) + '" data-upgrade>' + UPGRADE_SVG + esc(__('Upgrade to PRO', 'llamly')) + '</a>' : '') +
+			'</div></div></header>';
 	}
+
+	/** LLP-510 F5: where "Upgrade to PRO" goes (the plans of Llamly > Llamly Pro), only while Llamly Pro is not active and
+	    only to a page of this wp-admin; '' otherwise. */
+	function proUpgradeUrl() {
+		const pro = config.pro || {};
+		if (pro.active) return '';
+		return typeof pro.upgrade === 'string' && pro.upgrade.indexOf(config.adminUrl || '\u0000') === 0 ? pro.upgrade : '';
+	}
+	/** LLP-510 F6: the icon before "Upgrade to PRO" in the tab bar, an arrow up. Same markup as Promo::upgradeIcon() in
+	    the compact upgrade card. */
+	const UPGRADE_SVG = '<svg class="ll-upgrade-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="14" height="14"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 	let lastTab = null;
 	/** LAY-02: while Safe Mode is off, every tab says so and offers to turn it back on. */
@@ -411,6 +425,114 @@
 		});
 	}
 
+	/** LLP-510: the Llamly Pro upgrade card and the review request. The HTML is built and escaped on the server (Promo);
+	    Not now / Don't ask again go to admin-post with a nonce, as plain links. Placed after the tab lede, before the tab
+	    content. F6: the upgrade card is on every Llamly tab while Llamly Pro is not active. Connections shows it once the
+	    site has an active connection, in the state saved for the user (its toggle saves). The other tabs always start
+	    compact, and expanding there lasts only for that visit (nothing is saved). */
+	const PROMO_TABS = ['connections', 'activity', 'logs', 'settings', 'about'];
+	let promoVisit = {tab: null, compact: true};
+	function promoCards(active, main) {
+		const promo = config.promo || {};
+		const saved = active === 'connections';
+		const card = typeof promo.card === 'string' && PROMO_TABS.indexOf(active) !== -1 && (!saved || promo.connections === true) ? promo.card : '';
+		const html = (typeof promo.review === 'string' ? promo.review : '') + card;
+		if (!html || !main) return;
+		if (promoVisit.tab !== active || lastTab !== active) promoVisit = {tab: active, compact: true};
+		const box = document.createElement('div');
+		box.className = 'll-promos';
+		box.innerHTML = html;
+		const lede = main.firstElementChild && main.firstElementChild.classList.contains('ll-lede') ? main.firstElementChild : null;
+		main.insertBefore(box, lede ? lede.nextSibling : main.firstChild);
+		$$('.lpc-video', box).forEach((cover) => cover.addEventListener('click', (ev) => openPromoVideo(ev, cover)));
+		$$('.lpc-card', box).forEach((el) => {
+			setPromoCompact(el, saved ? !!promo.compact : promoVisit.compact);
+			$$('[data-lpc-toggle]', el).forEach((toggle) => toggle.addEventListener('click', () => togglePromoCard(el, toggle, saved)));
+			// The whole compact line expands the card, except the Upgrade to PRO link (the title button is the keyboard way).
+			const line = $('[data-lpc-line]', el);
+			if (line) line.addEventListener('click', (ev) => {
+				if (ev.target.closest('a, button')) return;
+				const title = $('[data-lpc-toggle]', line);
+				if (title) title.click();
+			});
+		});
+	}
+
+	/** Shows the full card (with its Minimize X) or the compact line (with its title button that expands). */
+	function setPromoCompact(card, compact) {
+		card.classList.toggle('is-compact', compact);
+		const full = $('.lpc-full', card);
+		const line = $('.lpc-compact', card);
+		if (full) full.hidden = compact;
+		if (line) line.hidden = !compact;
+	}
+
+	/** Switches the card at once and moves the focus to the control that switches it back. On Connections the state is
+	    saved through admin-post with the nonce of the button URL, without reloading; on failure the card goes back and a
+	    toast says so. On the other tabs nothing is saved. */
+	async function togglePromoCard(card, toggle, persist) {
+		if (toggle.getAttribute('aria-busy') === 'true' || card.getAttribute('aria-busy') === 'true') return;
+		const promo = config.promo || (config.promo = {});
+		const next = !card.classList.contains('is-compact');
+		const apply = (compact) => {
+			setPromoCompact(card, compact);
+			const other = $(compact ? '.lpc-compact [data-lpc-toggle]' : '.lpc-full [data-lpc-toggle]', card);
+			if (other) other.focus();
+		};
+		if (!persist) { apply(next); promoVisit.compact = next; return; }
+		const url = toggle.getAttribute('data-lpc-toggle') || '';
+		if (url.indexOf(config.adminUrl || '\u0000') !== 0) return;
+		apply(next);
+		card.setAttribute('aria-busy', 'true');
+		try {
+			const response = await fetch(url, {method: 'POST', credentials: 'same-origin',
+				body: new URLSearchParams({state: next ? 'compact' : 'full', ajax: '1'})});
+			const json = response.ok ? await response.json() : null;
+			if (!json || !json.success) throw new Error('promo_toggle');
+			promo.compact = next;
+		} catch (error) {
+			apply(!next);
+			toast(__('Couldn\'t save. Try again.', 'llamly'));
+		} finally {
+			card.removeAttribute('aria-busy');
+		}
+	}
+
+	/** The demo video of the upgrade card: a plain link until a click opens this dialog with the youtube-nocookie
+	    iframe. Nothing loads from YouTube before that click. */
+	function openPromoVideo(ev, cover) {
+		const src = cover.getAttribute('data-video') || '';
+		if (src.indexOf('https://www.youtube-nocookie.com/embed/') !== 0) return; // keeps the plain link
+		ev.preventDefault();
+		const modal = document.createElement('div');
+		modal.className = 'lpc-modal is-open';
+		modal.setAttribute('role', 'dialog');
+		modal.setAttribute('aria-modal', 'true');
+		modal.setAttribute('aria-label', cover.getAttribute('data-title') || '');
+		const boxEl = document.createElement('div');
+		boxEl.className = 'lpc-modal-box';
+		const close = document.createElement('button');
+		close.type = 'button';
+		close.className = 'lpc-modal-close';
+		close.setAttribute('aria-label', __('Close', 'llamly'));
+		close.textContent = '×';
+		const frame = document.createElement('iframe');
+		frame.src = src;
+		frame.title = cover.getAttribute('data-title') || '';
+		frame.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+		frame.setAttribute('allowfullscreen', '');
+		frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+		boxEl.append(close, frame);
+		modal.append(boxEl);
+		const shut = () => { document.removeEventListener('keydown', onKey); modal.remove(); cover.focus(); };
+		const onKey = (e) => { if (e.key === 'Escape') shut(); };
+		close.addEventListener('click', shut);
+		modal.addEventListener('click', (e) => { if (e.target === modal) shut(); });
+		document.addEventListener('keydown', onKey);
+		document.body.append(modal);
+		close.focus();
+	}
+
 	function render() {
 		shownUrl = location.href;
 		if (!S.data) return;
@@ -435,6 +557,7 @@
 			}
 		}));
 		tabs[active].render($('#ll-main', mount));
+		promoCards(active, $('#ll-main', mount));
 		safeModeNotice($('#ll-main', mount));
 		/* translators: browser tab title. 1: Llamly tab name, 2: site name. */
 		document.title = sprintf(__('%1$s ‹ Llamly ‹ %2$s — WordPress', 'llamly'), tabs[active].label, site().name || '');
@@ -1549,7 +1672,7 @@
 			'llamly'), oauth_grant_created: __('Access approved', 'llamly'), oauth_grant_revoked: __('Access revoked', 'llamly'),
 		oauth_tokens_issued: __('Sign-in completed', 'llamly'), oauth_tokens_refreshed: __('Session renewed', 'llamly'),
 			oauth_window_open: __('New connections opened', 'llamly'),
-			module_guide_trimmed: __('Add-on guide shortened', 'llamly'),
+			module_guide_trimmed: __('Module guide shortened', 'llamly'),
 			connect_started: __('Connection started', 'llamly'), connect_incomplete: __('Connection not completed', 'llamly'), oauth_window_close: __('New connections closed', 'llamly'),
 		oauth_code_reuse_detected: __('Sign-in code reused', 'llamly'),
 			oauth_refresh_reuse_detected: __('Session renewal reused', 'llamly'), permit_issued: __('Undo or redo approved',
@@ -2080,41 +2203,72 @@
 		'llamly')], [__('Review and undo', 'llamly'), __('See each change in Activity and roll it back whenever you want.',
 		'llamly')]];
 
-	/** Add-ons (src/Free/Modules): active ones with version, API and the status text the add-on reports, refused and inactive ones. */
-	function modulesSection() {
-		const m = server().modules || {};
-		const rows = [];
-		(m.active || []).forEach((x) => rows.push([x.label || x.id, x.id, x.version, x.api, (x.status ? pill(x.status,
-			'info') + ' ' : '') + pill(_x('Active', 'add-on state', 'llamly'), 'success'), '']));
-		(m.refused || []).forEach((x) => rows.push([x.label || x.id || '?', x.id, x.version, x.api, pill(_x('Refused',
-			'add-on state', 'llamly'), 'danger'), x.reason || '']));
-		(m.inactive || []).forEach((x) => rows.push([x.label || x.id, x.id, x.version, null, pill(_x('Inactive',
-			'add-on state', 'llamly')), __('Its past changes stay in Activity; activate it again to undo them.', 'llamly')]));
-		if (!rows.length) return '';
-		/* translators: %d: module API version. */
-		const apiLine = sprintf(__('Add-ons extend Llamly through the module API %d. Their changes use the same history, safe mode and undo.',
-			'llamly'), Number(m.api || 1));
-		return '<section data-modules><div class="ll-section-head"><div><h2 class="ll-section-title">' + esc(__('Add-ons',
-			'llamly')) + '</h2><p class="ll-section-desc">' + esc(apiLine) +
-			'</p></div></div><div class="ll-card"><dl class="about-dl">' +
-			rows.map((r) => '<dt>' + esc(r[0]) + ' <span class="ll-faint ll-mono">' + esc(r[1] || '') + '</span></dt><dd>' + (r[2] ? esc(r[2]) + ' · ' : '') +
-				/* translators: %d: module API version required by the add-on. */
-				(r[3] ? esc(sprintf(__('API %d', 'llamly'), Number(r[3]))) + ' · ' : '') + r[4] + (r[5] ? '<div class="ll-faint">' +
-					esc(r[5]) + '</div>' : '') + '</dd>').join('') + '</dl></div></section>';
+	/** The modules of the Llamly Pro add-on (llamly-pro/src/Modules.php): shown as one Llamly Pro item, not as add-ons. */
+	const PRO_MODULES = ['builder', 'siteadmin', 'checkpoint', 'abilities'];
+	const isProModule = (x) => !!x && PRO_MODULES.indexOf(x.id) !== -1;
+
+	/** Llamly Pro inside Add-ons (LLP-510 F5), only while it is active: its version and the modules that are on. While it
+	    is not active it is not an add-on item (F6): About shows "What Llamly Pro can do" instead (proSection). */
+	function proAddon(m) {
+		const pro = config.pro || {};
+		const inactive = (m.inactive || []).filter(isProModule);
+		const on = (m.active || []).filter(isProModule);
+		return '<div class="about-addon" data-pro><h3 class="about-addon__name">' + esc(__('Llamly Pro', 'llamly')) +
+			(pro.version ? ' <span class="ll-faint ll-mono">' + esc(pro.version) + '</span>' : '') +
+			' ' + pill(_x('Active', 'module state', 'llamly'), 'success') + '</h3>' +
+			(on.length ? '<ul class="about-addon__modules">' + on.map((x) => '<li>' + esc(x.label || x.id) +
+				(x.status ? ' ' + pill(x.status, 'info') : '') + '</li>').join('') + '</ul>' : '') +
+			(inactive.length ? '<p class="ll-faint">' + esc(__('Modules turned off keep their past changes in Activity; turn them on again to undo them.', 'llamly')) + '</p>' : '') +
+			'</div>';
 	}
 
-	/** Points to Llamly > Llamly Pro (LLP-462), the Llamly page with the plans. Nothing in Llamly is locked; hidden while Llamly Pro is active. */
+	/** LLP-510 F6/F9: "What Llamly Pro can do", after "What Llamly can do" and in its card layout, only while Llamly Pro
+	    is not active. An informational list of what Llamly Pro does (plain cards, no lock, not links), then one
+	    "See Llamly Pro" link to Llamly > Upgrade. */
 	function proSection() {
 		const pro = config.pro || {};
-		if (pro.active) return '';
-		const page = typeof pro.page === 'string' && pro.page.indexOf(config.adminUrl || '\u0000') === 0 ? pro.page : '';
-		return '<section id="llamly-pro" data-pro><div class="ll-section-head"><div><h2 class="ll-section-title">' +
-			esc(__('Llamly Pro', 'llamly')) + '</h2><p class="ll-section-desc">' +
-			esc(__('Everything on these screens is free and stays free.', 'llamly')) + '</p></div></div>' +
-			'<div class="ll-card about-pro"><p>' +
-			esc(__('Llamly Pro is a separate add-on with extra modules for your agent. The first one, Llamly Builder, builds pages in Elementor and in the block editor.',
-			'llamly')) + '</p>' + (page ? '<a class="ll-btn" href="' + esc(page) + '">' +
-			esc(__('See Llamly Pro plans', 'llamly')) + '</a>' : '') + '</div></section>';
+		const page = !pro.active && typeof pro.page === 'string' && pro.page.indexOf(config.adminUrl || '\u0000') === 0 ? pro.page : '';
+		if (!page) return '';
+		const items = [
+			['Llamly Builder', __('Native Elementor (V3 and V4) and Gutenberg pages', 'llamly')],
+			[__('Site admin', 'llamly'), __('Users, site settings, custom CSS, PHP error log and Site Health', 'llamly')],
+			[__('Restore points', 'llamly'), __('Before risky changes', 'llamly')],
+			[__('Plugin abilities', 'llamly'), __('Use other plugins\' abilities', 'llamly')],
+		];
+		return '<section data-pro-caps><div class="ll-section-head"><div><h2 class="ll-section-title">' +
+			esc(__('What Llamly Pro can do', 'llamly')) + '</h2></div></div><div class="about-caps">' +
+			items.map((x) => '<div class="about-cap about-cap--pro"><span class="about-cap__text"><span class="about-cap__name">' +
+				esc(x[0]) + '</span><span class="about-cap__desc">' + esc(x[1]) + '</span></span></div>').join('') + '</div>' +
+			'<p class="about-pro-link"><a class="ll-btn" href="' + esc(page) + '" data-pro-link>' +
+				esc(__('See Llamly Pro', 'llamly')) + '</a></p></section>';
+	}
+
+	/** Add-ons (src/Free/Modules): Llamly Pro as one item while it is active (proAddon), then other add-ons: active ones
+	    with version, API and the status text the add-on reports, refused and inactive ones. Shown only while Llamly Pro or
+	    another add-on is active (F6); Activity still names the add-on of each change it cannot undo. */
+	function modulesSection() {
+		const m = server().modules || {};
+		const pro = config.pro || {};
+		const showPro = !!pro.active;
+		const rows = [];
+		(m.active || []).filter((x) => !isProModule(x)).forEach((x) => rows.push([x.label || x.id, x.id, x.version, x.api, (x.status ? pill(x.status,
+			'info') + ' ' : '') + pill(_x('Active', 'module state', 'llamly'), 'success'), '']));
+		(m.refused || []).forEach((x) => rows.push([x.label || x.id || '?', x.id, x.version, x.api, pill(_x('Refused',
+			'module state', 'llamly'), 'danger'), x.reason || '']));
+		(m.inactive || []).filter((x) => !isProModule(x)).forEach((x) => rows.push([x.label || x.id, x.id, x.version, null, pill(_x('Inactive',
+			'module state', 'llamly')), __('Its past changes stay in Activity; activate it again to undo them.', 'llamly')]));
+		// F6: without Llamly Pro active and without another active add-on there is no Add-ons section.
+		if (!showPro && !(m.active || []).some((x) => !isProModule(x))) return '';
+		/* translators: %d: module API version. */
+		const apiLine = sprintf(__('Modules extend Llamly through the module API %d. Their changes use the same history, safe mode and undo.',
+			'llamly'), Number(m.api || 1));
+		return '<section id="llamly-pro" data-modules><div class="ll-section-head"><div><h2 class="ll-section-title">' + esc(__('Modules',
+			'llamly')) + '</h2><p class="ll-section-desc">' + esc(apiLine) +
+			'</p></div></div><div class="ll-card">' + (showPro ? proAddon(m) : '') + (rows.length ? '<dl class="about-dl">' +
+			rows.map((r) => '<dt>' + esc(r[0]) + ' <span class="ll-faint ll-mono">' + esc(r[1] || '') + '</span></dt><dd>' + (r[2] ? esc(r[2]) + ' · ' : '') +
+				/* translators: %d: module API version required by the module. */
+				(r[3] ? esc(sprintf(__('API %d', 'llamly'), Number(r[3]))) + ' · ' : '') + r[4] + (r[5] ? '<div class="ll-faint">' +
+					esc(r[5]) + '</div>' : '') + '</dd>').join('') + '</dl>' : '') + '</div></section>';
 	}
 
 	tabs.about = {
@@ -2170,8 +2324,8 @@
 				(s.elementor ? '<p class="ll-faint about-note">' +
 					esc(__('Elementor detected. In Free, Elementor pages are outside the agent\'s write reach.', 'llamly')) + '</p>' : '') +
 					'</section>' +
-				modulesSection() +
 				proSection() +
+				modulesSection() +
 				'<section><div class="ll-section-head"><div><h2 class="ll-section-title">' + esc(__('Help', 'llamly')) + '</h2></div></div><div class="ll-card">' +
 				(help.length ? '<div class="about-links">' + help.map((l) => '<a href="' + esc(l[0]) +
 					'" target="_blank" rel="noopener noreferrer">' + icon(l[1]) + esc(l[2]) + icon('external-link') + '</a>').join('') +
@@ -2322,7 +2476,7 @@
 		if (r.state === 'irreversible') return '<span title="' + esc(r.reason || '') + '">' + pill(_x('Not reversible', 'change state', 'llamly')) + '</span>';
 		if (r.state === 'recovery') return pill(__('Recovery needed', 'llamly'), 'danger');
 		if (r.state === 'applying') return pill(__('In progress', 'llamly'), 'warning');
-		if (r.state === 'module_inactive') return pill(__('Add-on inactive', 'llamly'), 'warning');
+		if (r.state === 'module_inactive') return pill(__('Module inactive', 'llamly'), 'warning');
 		return '';
 	}
 	const actBtn = (act2, id, ic, label, ghost) => '<button type="button" class="ll-btn ll-btn--sm' + (ghost ?

@@ -194,6 +194,115 @@ final class CredentialStore
 		return true;
 	}
 
+	/**
+	 * LLP-498: a user who is deleted (or removed from this site on a network) loses every Llamly access on this site.
+	 * The hooks run before WordPress removes the user, from wp-admin, WP-CLI or any code that calls wp_delete_user().
+	 */
+	public static function registerUserHooks(): void
+	{
+		add_action('delete_user', [self::class, 'onUserDeleted'], 10, 1);
+		add_action('wpmu_delete_user', [self::class, 'onUserDeleted'], 10, 1);
+		add_action('remove_user_from_blog', [self::class, 'onUserRemovedFromSite'], 10, 1);
+	}
+
+	public static function onUserDeleted(mixed $userId): void
+	{
+		self::revokeAllForUser((int) $userId, 'user_deleted');
+	}
+
+	/** WordPress switches to the site before this action, so the table names point at that site. */
+	public static function onUserRemovedFromSite(mixed $userId): void
+	{
+		self::revokeAllForUser((int) $userId, 'user_removed_from_site');
+	}
+
+	/**
+	 * Revokes every API key, OAuth connection (grant, access and refresh tokens) and open permit of one user, with one
+	 * audit row per key and per connection carrying the reason. Revocation is final: restoring the user never brings an
+	 * old key or token back, the user has to connect again.
+	 *
+	 * @return array{keys:int, connections:int, tokens:int, permits:int}|\WP_Error
+	 */
+	public static function revokeAllForUser(int $userId, string $reason): array|\WP_Error
+	{
+		global $wpdb;
+		$counts = ['keys' => 0, 'connections' => 0, 'tokens' => 0, 'permits' => 0];
+		if ($userId < 1) {
+			return $counts;
+		}
+		$tables = Schema::tableNames();
+		if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($tables['credentials']))) !== $tables['credentials']) {
+			// Llamly has no tables on this site (for example a network site where it never ran): nothing to revoke.
+			return $counts;
+		}
+		$reason = sanitize_key($reason);
+		$actor = get_current_user_id();
+		$actor = $actor > 0 ? $actor : null;
+		// Inside a transaction somebody else opened, START TRANSACTION would commit it: join it instead.
+		$own = (int) $wpdb->get_var('SELECT @@in_transaction') !== 1;
+		$fail = static function () use ($wpdb, $own): \WP_Error {
+			if ($own) {
+				$wpdb->query('ROLLBACK');
+			}
+			return new \WP_Error('storage_unavailable', __('The Llamly access of the deleted user could not be revoked.', 'llamly'), ['status' => 503]);
+		};
+		if ($own && $wpdb->query('START TRANSACTION') === false) {
+			return $fail();
+		}
+		$now = gmdate('Y-m-d H:i:s');
+
+		$keys = $wpdb->get_results($wpdb->prepare('SELECT id, label, prefix FROM %i WHERE user_id = %d AND revoked_at IS NULL FOR UPDATE', $tables['credentials'], $userId), ARRAY_A);
+		if (!is_array($keys) || $wpdb->last_error !== '') {
+			return $fail();
+		}
+		foreach ($keys as $key) {
+			$id = (int) $key['id'];
+			$updated = $wpdb->update($tables['credentials'], ['revoked_at' => $now], ['id' => $id, 'revoked_at' => null], ['%s'], ['%d', '%s']);
+			if ($updated !== 1 || !AuditLog::append('credential_revoked', [
+				'credential_id' => $id,
+				'label' => (string) $key['label'],
+				'prefix' => (string) $key['prefix'],
+				'reason' => $reason,
+				'user_id' => $userId,
+			], $actor, $id, 'key:' . $id)) {
+				return $fail();
+			}
+			$counts['keys']++;
+		}
+
+		$grants = $wpdb->get_results($wpdb->prepare('SELECT id, client_id FROM %i WHERE user_id = %d AND revoked_at IS NULL FOR UPDATE', $tables['oauth_grants'], $userId), ARRAY_A);
+		if (!is_array($grants) || $wpdb->last_error !== '') {
+			return $fail();
+		}
+		foreach ($grants as $grant) {
+			$grantId = (string) $grant['id'];
+			$updated = $wpdb->update($tables['oauth_grants'], ['revoked_at' => $now], ['id' => $grantId, 'revoked_at' => null], ['%s'], ['%s', '%s']);
+			$tokens = $wpdb->update($tables['oauth_tokens'], ['revoked_at' => $now], ['grant_id' => $grantId, 'revoked_at' => null], ['%s'], ['%s', '%s']);
+			if ($updated !== 1 || $tokens === false || !AuditLog::append('oauth_grant_revoked', [
+				'client_id' => (string) $grant['client_id'],
+				'grant_id' => $grantId,
+				'reason' => $reason,
+				'user_id' => $userId,
+			], $actor, null, 'oauth:' . $grantId)) {
+				return $fail();
+			}
+			$counts['connections']++;
+			$counts['tokens'] += (int) $tokens;
+		}
+		// Tokens whose grant was already revoked are refused anyway; closing them too leaves no live row behind.
+		$stray = $wpdb->update($tables['oauth_tokens'], ['revoked_at' => $now], ['user_id' => $userId, 'revoked_at' => null], ['%s'], ['%d', '%s']);
+		$permits = $wpdb->query($wpdb->prepare('UPDATE %i SET consumed_at = %s WHERE user_id = %d AND consumed_at IS NULL', $tables['permits'], $now, $userId));
+		if ($stray === false || $permits === false) {
+			return $fail();
+		}
+		$counts['tokens'] += (int) $stray;
+		$counts['permits'] = (int) $permits;
+		if ($own && ($wpdb->query('COMMIT') === false || $wpdb->last_error !== '')) {
+			return $fail();
+		}
+		return $counts;
+	}
+
 	/** @return list<array<string, mixed>> */
 	public static function listForAdmin(): array
 	{

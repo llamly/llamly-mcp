@@ -9,6 +9,7 @@ namespace Llamly\Free\Core;
 
 use Llamly\Free\Admin\AdminPage;
 use Llamly\Free\Admin\AdminController;
+use Llamly\Free\Auth\CredentialStore;
 use Llamly\Free\Auth\OAuthServer;
 use Llamly\Free\Auth\WellKnown;
 use Llamly\Free\History\EditorGuard;
@@ -58,6 +59,8 @@ final class Plugin
 		AdminController::registerHooks();
 		WellKnown::registerHooks();
 		OAuthServer::registerHooks();
+		// LLP-498: deleting a user revokes its keys and connections, even while a schema upgrade is pending.
+		CredentialStore::registerUserHooks();
 		// Add-ons learn that Llamly is active (version, module API) and hook llamly_free_register_modules from here.
 		\Llamly\Free\Modules\ModuleRegistry::announce();
 

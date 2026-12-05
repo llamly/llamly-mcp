@@ -1,0 +1,105 @@
+/* Llamly Free · Llamly Pro upgrade card and the review request (LLP-510), on Llamly's own screens only.
+   The upgrade card copies the layout, sizes and colors of the Llamly card of the Powerfolio panel (LLP-510 F3):
+   llama on the left, eyebrow, title, bullets with the green check, green button with an arrow, video cover on the right.
+   Base values of the WordPress admin (13px, line-height 1.4, #3c434a) are set here because .llamly uses its own. */
+.llamly .lpc-card { position: relative; display: block; padding: 24px; margin: 0 0 15px; background: #fff;
+	border: 1px solid #c3c4c7; border-radius: 8px; box-sizing: border-box; font-size: 13px; line-height: 1.4; color: #3c434a; }
+.llamly .lpc-full { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 32px; align-items: center; }
+.llamly .lpc-card [hidden] { display: none !important; }
+.llamly .lpc-main { display: flex; gap: 24px; align-items: center; }
+.llamly .lpc-llama { flex: 0 0 175px; width: 175px; height: auto; }
+.llamly .lpc-eyebrow { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+	color: #646970; }
+.llamly .lpc-card h2.lpc-title { margin: 0 0 12px; padding: 0; font-size: 22px; line-height: 1.3; font-weight: 600; color: #1d2327; text-wrap: balance; }
+.llamly .lpc-list { margin: 0 0 18px; padding: 0; list-style: none; }
+.llamly .lpc-list li { position: relative; margin: 0 0 6px; padding-left: 26px; font-size: 14px; line-height: 1.5; }
+.llamly .lpc-list li .dashicons { position: absolute; left: 0; top: 1px; color: #00a32a; }
+.llamly .lpc-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 0; }
+.llamly .lpc-card .lpc-pro-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 24px;
+	background: #2EE6A6; border-color: #2EE6A6; color: #06352A; font-size: 16px; font-weight: 600; border-radius: 8px;
+	text-decoration: none; }
+.llamly .lpc-card .lpc-pro-btn:hover, .llamly .lpc-card .lpc-pro-btn:focus { background: #5CF0BD; border-color: #5CF0BD; color: #06352A; }
+.llamly .lpc-card .lpc-pro-btn:focus { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #06352A; outline: 2px solid transparent; }
+/* LLP-510 F5/F6: the card cannot be dismissed. Full: a small X at the top right minimizes it. Compact: one line with the
+   llama, the title (a button that expands the card; the rest of the line too) and a summary, "Upgrade to PRO" at the right. */
+.llamly .lpc-minimize { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; justify-content: center;
+	width: 28px; height: 28px; padding: 0; border: 0; border-radius: 4px; background: none; color: #646970; cursor: pointer; }
+.llamly .lpc-minimize:hover, .llamly .lpc-minimize:focus { color: #1d2327; background: #f0f0f1; }
+.llamly .lpc-minimize:focus-visible, .llamly .lpc-compact__title:focus-visible { outline: 2px solid #2271b1; outline-offset: 1px; }
+.llamly .lpc-card.is-compact { padding: 10px 16px; }
+.llamly .lpc-compact { display: flex; align-items: center; gap: 12px 16px; cursor: pointer; }
+.llamly .lpc-compact__llama { flex: none; width: 28px; height: auto; }
+.llamly .lpc-compact__text { flex: 1 1 220px; min-width: 0; }
+.llamly .lpc-card h2.lpc-compact__heading { margin: 0; padding: 0; font-size: 15px; line-height: 1.3; font-weight: 600; }
+.llamly .lpc-compact__title { display: inline; margin: 0; padding: 0; border: 0; border-radius: 2px; background: none; font: inherit;
+	color: #1d2327; text-align: left; cursor: pointer; }
+.llamly .lpc-compact:hover .lpc-compact__title, .llamly .lpc-compact__title:focus { text-decoration: underline; }
+.llamly .lpc-compact__summary { margin: 2px 0 0; color: #646970; font-size: 13px; line-height: 1.4; }
+.llamly .lpc-compact .lpc-pro-btn { flex: none; gap: 6px; min-height: 36px; padding: 0 16px; font-size: 14px; cursor: pointer; }
+.llamly .lpc-video { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 8px; overflow: hidden;
+	background: #000; cursor: pointer; aspect-ratio: 16 / 9; }
+.llamly .lpc-video img { display: block; width: 100%; height: 100%; object-fit: cover; transition: opacity .15s ease; }
+.llamly .lpc-video:hover img { opacity: .85; }
+.llamly .lpc-play { position: absolute; top: 50%; left: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%;
+	background: rgba(0, 0, 0, .65); display: flex; align-items: center; justify-content: center; }
+.llamly .lpc-play::before { content: ""; margin-left: 6px; border-style: solid; border-width: 13px 0 13px 22px;
+	border-color: transparent transparent transparent #fff; }
+.llamly .lpc-video:focus { outline: 2px solid #2271b1; outline-offset: 2px; box-shadow: none; }
+/* The video dialog is added to <body> by admin.js on click, outside .llamly. */
+.lpc-modal { position: fixed; inset: 0; z-index: 100000; display: none; align-items: center; justify-content: center; padding: 24px;
+	background: rgba(0, 0, 0, .8); }
+.lpc-modal.is-open { display: flex; }
+.lpc-modal-box { position: relative; width: 100%; max-width: 1100px; aspect-ratio: 16 / 9; background: #000; }
+.lpc-modal-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.lpc-modal-close { position: absolute; top: -40px; right: 0; padding: 4px 8px; border: 0; background: none; color: #fff; font-size: 28px;
+	line-height: 1; cursor: pointer; }
+@media screen and (max-width: 960px) {
+  .llamly .lpc-card { padding: 20px 16px; }
+  .llamly .lpc-full { grid-template-columns: minmax(0, 1fr); padding-top: 16px; }
+  .llamly .lpc-compact { flex-wrap: wrap; }
+  .llamly .lpc-llama { flex-basis: 90px; width: 90px; }
+}
+
+/* Review request (Tela D). Uses the tokens and components of llamly.css. */
+.llamly .lpc { position: relative; display: flex; gap: var(--ll-5); align-items: flex-start; padding: var(--ll-6);
+	margin: 0 0 var(--ll-5); }
+.llamly .lpc--review { border-left: 4px solid var(--ll-sun); }
+.llamly .lpc__body { display: grid; gap: var(--ll-2); min-width: 0; }
+.llamly .lpc__title { margin: 0; font-size: var(--ll-fs-xl); line-height: var(--ll-lh-tight); color: var(--ll-text); }
+.llamly .lpc__text { margin: 0; max-width: 72ch; color: var(--ll-text-2); }
+.llamly .lpc__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ll-3) var(--ll-5); margin-top: var(--ll-2); }
+.llamly .lpc__actions .ll-btn { text-decoration: none; }
+.llamly .lpc__link { color: var(--ll-text-2); font-size: var(--ll-fs-sm); }
+.llamly .lpc__link:hover, .llamly .lpc__link:focus { color: var(--ll-text); }
+@media (max-width: 782px) {
+  .llamly .lpc { flex-direction: column; padding: var(--ll-5) var(--ll-4); }
+  .llamly .lpc__title { font-size: var(--ll-fs-lg); }
+}
+
+/* LLP-510 F5: Upgrade to PRO in the tab bar. Only while Llamly Pro is not active (admin.js does not render it otherwise).
+   F9: Settings has no Llamly Pro rows (WordPress.org guideline 5: no paid feature shown turned off in the Free). */
+.ll-tabs-row { display: flex; align-items: flex-end; gap: var(--ll-3); }
+.ll-tabs-row .ll-tabs { flex: 1 1 auto; min-width: 0; }
+.llamly .ll-header .ll-upgrade-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; margin: 0 0 7px;
+	padding: 0 14px; border-radius: 8px; background: #2EE6A6; color: #06352A; font-size: 13px; font-weight: 600; white-space: nowrap;
+	text-decoration: none; }
+.llamly .ll-header .ll-upgrade-btn:hover, .llamly .ll-header .ll-upgrade-btn:focus { background: #5CF0BD; color: #06352A; }
+.llamly .ll-upgrade-icon { flex: none; }
+/* LLP-510 F6/F9: "What Llamly Pro can do" in About, same cards as "What Llamly can do": an informational list (no lock,
+   not links), then one "See Llamly Pro" link to Llamly > Upgrade. */
+.llamly .about-cap--pro { align-items: flex-start; color: var(--ll-text); }
+.llamly .about-pro-link { margin: var(--ll-3) 0 0; }
+.llamly .about-cap__text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.llamly .about-cap__desc { color: var(--ll-text-2); font-size: var(--ll-fs-sm); }
+.llamly .about-addon { display: grid; justify-items: start; gap: var(--ll-3); padding: var(--ll-5) var(--ll-6); }
+.llamly .about-addon p { margin: 0; }
+.llamly .about-addon__name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ll-2); margin: 0; font-size: var(--ll-fs-md); }
+.llamly .about-addon__modules { display: flex; flex-wrap: wrap; gap: var(--ll-2); margin: 0; padding: 0; list-style: none; }
+.llamly .about-addon__modules li { margin: 0; padding: 2px 10px; border: 1px solid var(--ll-border); border-radius: 999px;
+	font-size: var(--ll-fs-sm); background: var(--ll-surface); }
+.llamly [data-modules] .about-dl { padding: var(--ll-5) var(--ll-6); }
+.llamly [data-modules] .about-addon + .about-dl { border-top: 1px solid var(--ll-border); }
+@media (max-width: 782px) {
+  .llamly .ll-header .ll-upgrade-btn { height: 30px; padding: 0 10px; font-size: 12px; }
+  .llamly .about-addon, .llamly [data-modules] .about-dl { padding-left: var(--ll-4); padding-right: var(--ll-4); }
+}

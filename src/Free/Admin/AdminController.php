@@ -91,12 +91,12 @@ final class AdminController
 		$settings = self::publicSettings(Settings::get());
 		return new \WP_REST_Response([
 			'site' => [
-				'name' => wp_strip_all_tags(get_bloginfo('name')),
+				'name' => self::plainText((string) get_bloginfo('name')),
 				'host' => (string) wp_parse_url(home_url('/'), PHP_URL_HOST),
-				'user' => wp_strip_all_tags(wp_get_current_user()->display_name),
+				'user' => self::plainText((string) wp_get_current_user()->display_name),
 				'wordpress' => (string) get_bloginfo('version'),
 				'php' => PHP_VERSION,
-				'theme' => wp_strip_all_tags((string) wp_get_theme()->get('Name')),
+				'theme' => self::plainText((string) wp_get_theme()->get('Name')),
 				'is_local' => OAuthRedirectPolicy::hostLooksLocal((string) wp_parse_url(home_url('/'), PHP_URL_HOST)),
 				'endpoint' => esc_url_raw(rest_url('llamly/v1/endpoint')),
 				'claude_install_url' => self::claudeInstallUrl(false),
@@ -568,8 +568,8 @@ final class AdminController
 		if ($owner !== null && !$owner['active'] && $item['undo_of'] === null && $item['redo_of'] === null) {
 			// The add-on that made this change is deactivated or removed: the row stays, without undo, until it is back.
 			$row['state'] = 'module_inactive';
-			/* translators: %s: add-on name. */
-			$row['notice'] = sprintf(__('Made by the add-on “%s”, which is not active. Activate it to undo or redo this change.', 'llamly'), $owner['label']);
+			/* translators: %s: module name. */
+			$row['notice'] = sprintf(__('Made by the module “%s”, which is not active. Activate it to undo or redo this change.', 'llamly'), $owner['label']);
 			return $row;
 		}
 		if ($item['undo_of'] !== null || $item['redo_of'] !== null) {
@@ -1046,7 +1046,7 @@ final class AdminController
 			$rows[] = [
 				'id' => 'key:' . $key['id'],
 				'kind' => 'key',
-				'label' => $key['label'],
+				'label' => self::plainText((string) $key['label']),
 				'scope_mode' => $key['scope_mode'],
 				'allowed_tools' => $key['allowed_tools'],
 				'prefix' => $key['prefix'],
@@ -1079,7 +1079,7 @@ final class AdminController
 				'kind' => 'oauth',
 				'grant_id' => (string) $grant['id'],
 				'client_id' => (string) $grant['client_id'],
-				'label' => (string) $grant['client_name'],
+				'label' => self::plainText((string) $grant['client_name']),
 				'redirect_host' => is_array($uris) && isset($uris[0]) ? OAuthRedirectPolicy::hostForLabel((string) $uris[0]) : '',
 				'resource' => (string) $grant['resource'],
 				'scopes' => is_array($scopes) ? array_values(array_filter($scopes, 'is_string')) : [],
@@ -1103,7 +1103,7 @@ final class AdminController
 				'id' => 'client:' . (string) $client['client_id'],
 				'client_id' => (string) $client['client_id'],
 				'kind' => 'oauth_client',
-				'label' => (string) $client['name'],
+				'label' => self::plainText((string) $client['name']),
 				'redirect_host' => is_array($uris) && isset($uris[0]) ? OAuthRedirectPolicy::hostForLabel((string) $uris[0]) : '',
 				'status' => $client['revoked_at'] === null ? 'registered' : 'revoked',
 				'created_at' => (string) $client['created_at'],
@@ -1119,7 +1119,17 @@ final class AdminController
 	private static function userName(int $userId): string
 	{
 		$user = $userId > 0 ? get_userdata($userId) : false;
-		return $user ? wp_strip_all_tags((string) $user->display_name) : '';
+		return $user ? self::plainText((string) $user->display_name) : '';
+	}
+
+	/**
+	 * LLP-453: text for the admin script, which escapes everything it puts in HTML with esc(). WordPress stores display
+	 * names, the site title and sanitized labels with entities (Fern &amp; Fig), so they are decoded once here;
+	 * otherwise the page shows "&amp;". Tags are stripped first, and the script stays the only HTML escaping layer.
+	 */
+	public static function plainText(string $value): string
+	{
+		return html_entity_decode(wp_strip_all_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 	}
 
 	/**

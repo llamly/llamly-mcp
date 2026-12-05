@@ -448,11 +448,11 @@ final class Doctor
 			$evidence[] = 'inactive: ' . $module['id'] . ($module['version'] !== '' ? ' ' . $module['version'] : '');
 		}
 		if ($report['refused']) {
-			return self::result('modules', __('Add-on modules', 'llamly'), 'warn', sprintf(/* translators: %d: number of refused add-on modules. */ _n('%d add-on module was refused and is not loaded. Llamly and the other add-ons keep working.', '%d add-on modules were refused and are not loaded. Llamly and the other add-ons keep working.', count($report['refused']), 'llamly'), count($report['refused'])), $evidence, 'module_refused', __('Update the add-on and Llamly to compatible versions, or contact the add-on author with the reason shown here.', 'llamly'));
+			return self::result('modules', __('Modules', 'llamly'), 'warn', sprintf(/* translators: %d: number of refused modules. */ _n('%d module was refused and is not loaded. Llamly and the other modules keep working.', '%d modules were refused and are not loaded. Llamly and the other modules keep working.', count($report['refused']), 'llamly'), count($report['refused'])), $evidence, 'module_refused', __('Update the module and Llamly to compatible versions, or contact the module author with the reason shown here.', 'llamly'));
 		}
-		return self::result('modules', __('Add-on modules', 'llamly'), 'pass', $report['active']
-			? sprintf(/* translators: %d: number of active add-on modules. */ _n('%d add-on module is active. Its changes use the same journal, safe mode and undo as Llamly.', '%d add-on modules are active. Their changes use the same journal, safe mode and undo as Llamly.', count($report['active']), 'llamly'), count($report['active']))
-			: __('No add-on module is active.', 'llamly'), $evidence);
+		return self::result('modules', __('Modules', 'llamly'), 'pass', $report['active']
+			? sprintf(/* translators: %d: number of active modules. */ _n('%d module is active. Its changes use the same journal, safe mode and undo as Llamly.', '%d modules are active. Their changes use the same journal, safe mode and undo as Llamly.', count($report['active']), 'llamly'), count($report['active']))
+			: __('No module is active.', 'llamly'), $evidence);
 	}
 
 	private static function getLockCheck(): array

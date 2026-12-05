@@ -1,25 +1,174 @@
-/* Llamly Free · Llamly > Llamly Pro (LLP-462): the add-on, its plans and the link to the Freemius checkout.
-   Uses the tokens and components of llamly.css; only the layout of this page lives here. */
-.llamly-pro-wrap .llamly { min-height: calc(100vh - 32px); background: var(--ll-page); }
-.llamly-pro-wrap .ll-main { max-width: 960px; }
-.llamly .lp-hero { display: flex; gap: var(--ll-6); align-items: center; padding: var(--ll-8);
-	background: linear-gradient(115deg, var(--ll-surface) 52%, var(--ll-emerald-soft) 100%); }
-.llamly .lp-hero__mark { width: 72px; height: 72px; flex: none; object-fit: contain; }
-.llamly .lp-hero__text { display: grid; gap: var(--ll-2); }
-.llamly .lp-hero__text h2 { font-size: var(--ll-fs-xl); }
-.llamly .lp-hero__text p { max-width: 64ch; }
-.llamly .lp-plans { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--ll-4); }
-.llamly .lp-plan { display: flex; flex-direction: column; gap: var(--ll-3); padding: var(--ll-6); margin: 0; }
-.llamly .lp-plan__sites { font-size: var(--ll-fs-lg); }
-.llamly .lp-plan__price { color: var(--ll-text-2); }
-.llamly .lp-plan__price strong { display: block; font-size: var(--ll-fs-2xl); line-height: var(--ll-lh-tight); color: var(--ll-text); font-weight: 600; font-variant-numeric: tabular-nums; }
-.llamly .lp-plan__buy { align-self: stretch; justify-content: center; margin-top: auto; }
-.llamly .lp-note { margin-top: var(--ll-3); }
-.llamly .lp-state { padding: var(--ll-6); display: flex; flex-direction: column; align-items: flex-start; gap: var(--ll-3); }
-.llamly .lp-state__title { font-weight: 600; font-size: var(--ll-fs-lg); }
-.llamly-pro-wrap .ll-callout { background: var(--ll-info-bg); border: 1px solid var(--ll-info-line); border-radius: var(--ll-radius); }
+/* Llamly Free · Llamly > Upgrade (page=llamly-get-pro, LLP-462, LLP-510 F7).
+   Design of 2026-12-04 (Workspace Local/LLP-510/design-pro-page/pro-page.css, approved by Diego): one sheet with the
+   hero, the plans band (#lp-plans), "Every plan includes", the FAQ and the closing. WordPress admin palette, emerald
+   #2EE6A6, ink #06352A. No external font, image or script. */
+.llamly-pro-wrap { --lp-emerald: #2EE6A6; --lp-emerald-hover: #5CF0BD; --lp-ink: #06352A; --lp-emerald-soft: #e3fbf2;
+	--lp-emerald-text: #0a7d5a; --lp-text: #1d2327; --lp-text-2: #3c434a; --lp-text-3: #646970; --lp-line: #dcdcde;
+	--lp-border: #c3c4c7; --lp-band: #f6f7f7; --lp-pad: 40px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	font-size: 13px; line-height: 1.4; color: var(--lp-text-2); padding: 26px 20px 32px 22px; box-sizing: border-box; }
+.llamly-pro-wrap *, .llamly-pro-wrap *::before, .llamly-pro-wrap *::after { box-sizing: border-box; }
+.llamly-pro-wrap h1, .llamly-pro-wrap h2, .llamly-pro-wrap h3, .llamly-pro-wrap p, .llamly-pro-wrap ul { margin: 0; padding: 0; }
+.llamly-pro-wrap ul { list-style: none; }
+.llamly-pro-wrap li { margin: 0; }
+.llamly-pro-wrap .lp-ico { flex: none; display: block; }
+
+/* One surface. Hero, plans, modules, FAQ and closing are sections of the same sheet, so nothing floats alone. */
+.llamly-pro-wrap .lp-sheet { max-width: 1200px; margin: 0 auto; background: #fff; border: 1px solid var(--lp-border); border-radius: 8px;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, .04); overflow: hidden; }
+
+/* State: Llamly Pro installed but not active (rendered only then). Sits above the sheet. */
+.llamly-pro-wrap .lp-callout { display: flex; max-width: 1200px; margin: 0 auto 16px; padding: 14px 20px; align-items: center; gap: 8px 20px; flex-wrap: wrap;
+	background: #edf4fc; border: 1px solid #c3d9f2; border-radius: 8px; color: var(--lp-text); font-size: 14px; }
+.llamly-pro-wrap .lp-callout strong { font-weight: 600; }
+.llamly-pro-wrap .lp-callout a { color: #1d5fa8; font-weight: 600; }
+
+/* 1 · Hero: the title of the page, then benefits and video side by side. */
+.llamly-pro-wrap .lp-hero { padding: var(--lp-pad) var(--lp-pad) 44px; }
+.llamly-pro-wrap .lp-hero__head { max-width: 760px; margin: 0 auto; text-align: center; }
+.llamly-pro-wrap .lp-hero__art { position: relative; width: 72px; aspect-ratio: 1; margin: 0 auto 10px; }
+.llamly-pro-wrap .lp-hero__art::before { content: ""; position: absolute; inset: -8%; border-radius: 50%;
+	background: radial-gradient(closest-side, rgba(46, 230, 166, .28), transparent 76%); }
+.llamly-pro-wrap .lp-hero__disc { position: absolute; left: 0; top: 7%; width: 100%; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+	background-size: cover; box-shadow: 0 6px 16px rgba(6, 53, 42, .22); }
+.llamly-pro-wrap .lp-hero__disc::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 25, 32, .62), rgba(20, 25, 32, .82)); }
+.llamly-pro-wrap .lp-hero__llama { position: relative; display: block; width: 100%; height: auto; }
+.llamly-pro-wrap .lp-eyebrow { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--lp-text-3); }
+.llamly-pro-wrap h1.lp-hero__title { font-size: 36px; line-height: 1.18; font-weight: 700; letter-spacing: -.01em; color: var(--lp-text); text-wrap: balance; }
+.llamly-pro-wrap .lp-hero__sub { max-width: 680px; margin: 14px auto 0; font-size: 16px; line-height: 1.55; color: var(--lp-text-2); text-wrap: pretty; }
+.llamly-pro-wrap .lp-hero__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center;
+	max-width: 1040px; margin: 36px auto 0; }
+.llamly-pro-wrap .lp-hero__body--solo { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
+.llamly-pro-wrap .lp-checks li { position: relative; margin: 0 0 12px; padding-left: 30px; font-size: 15px; line-height: 1.5; color: var(--lp-text-2); }
+.llamly-pro-wrap .lp-checks .lp-ico { position: absolute; left: 0; top: 1px; color: #00a32a; }
+.llamly-pro-wrap .lp-hero__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 24px 0 0; }
+.llamly-pro-wrap .lp-hero__from { font-size: 13px; line-height: 1.45; color: var(--lp-text-3); }
+.llamly-pro-wrap .lp-hero__from strong { display: block; font-size: 15px; font-weight: 600; color: var(--lp-text); }
+.llamly-pro-wrap .lp-hero__works { margin: 18px 0 0; font-size: 13px; color: var(--lp-text-3); }
+
+/* The green button, same as the upgrade card (promo.css) and the page today. */
+.llamly-pro-wrap .lp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 28px;
+	border: 2px solid var(--lp-emerald); border-radius: 8px; background: var(--lp-emerald); color: var(--lp-ink);
+	font-size: 17px; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer; transition: background-color .15s ease, border-color .15s ease; }
+.llamly-pro-wrap .lp-btn:hover, .llamly-pro-wrap .lp-btn:focus { background: var(--lp-emerald-hover); border-color: var(--lp-emerald-hover); color: var(--lp-ink); }
+.llamly-pro-wrap .lp-btn:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--lp-ink); }
+.llamly-pro-wrap .lp-btn .lp-ico { transition: transform .15s ease; }
+.llamly-pro-wrap .lp-btn:hover .lp-ico { transform: translateX(3px); }
+
+/* Video: local cover and a link. The youtube-nocookie iframe replaces the cover only after a click (pro.js, unchanged). */
+.llamly-pro-wrap .lp-video { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #000;
+	box-shadow: 0 12px 32px rgba(16, 24, 40, .16), 0 2px 6px rgba(16, 24, 40, .06); }
+.llamly-pro-wrap .lp-video iframe, .llamly-pro-wrap .lp-video__cover { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.llamly-pro-wrap .lp-video__cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: opacity .15s ease; }
+.llamly-pro-wrap .lp-video__cover:hover img { opacity: .85; }
+.llamly-pro-wrap .lp-video__cover:focus-visible { outline: 2px solid #2271b1; outline-offset: 2px; }
+.llamly-pro-wrap .lp-video__play { position: absolute; top: 50%; left: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%;
+	background: rgba(0, 0, 0, .65); display: flex; align-items: center; justify-content: center; }
+.llamly-pro-wrap .lp-video__play::before { content: ""; margin-left: 6px; border-style: solid; border-width: 13px 0 13px 22px; border-color: transparent transparent transparent #fff; }
+
+/* 2 · Plans: a band of the same sheet, right under the hero. #lp-plans is also where the upgrade card of the other
+   screens lands, so the band works alone: what you buy, how much, the guarantee, where the checkout opens. */
+.llamly-pro-wrap .lp-band { padding: 40px var(--lp-pad) 44px; background: var(--lp-band); border-top: 1px solid var(--lp-line); border-bottom: 1px solid var(--lp-line);
+	scroll-margin-top: 32px; }
+.llamly-pro-wrap .lp-sec-head { max-width: 640px; margin: 0 auto; text-align: center; }
+.llamly-pro-wrap h2.lp-sec-title { font-size: 26px; line-height: 1.25; font-weight: 700; color: var(--lp-text); text-wrap: balance; }
+.llamly-pro-wrap .lp-sec-desc { margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: #50575e; text-wrap: pretty; }
+.llamly-pro-wrap .lp-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; max-width: 900px; margin: 0 auto; padding: 40px 0 0; }
+.llamly-pro-wrap .lp-price { position: relative; display: flex; flex-direction: column; padding: 24px 24px 24px; background: #fff; border: 1px solid var(--lp-border);
+	border-radius: 8px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04); text-align: center; }
+.llamly-pro-wrap .lp-price--featured { border: 2px solid var(--lp-emerald); margin: -12px 0; padding-top: 36px; padding-bottom: 36px; box-shadow: 0 12px 32px rgba(6, 53, 42, .14); }
+.llamly-pro-wrap .lp-price--featured::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 8px; border-radius: 6px 6px 0 0; background: var(--lp-emerald); }
+.llamly-pro-wrap h3.lp-price__sites { margin: 0 0 12px; font-size: 18px; line-height: 1.3; font-weight: 600; color: var(--lp-text); }
+.llamly-pro-wrap .lp-price__amount { color: var(--lp-text-3); font-size: 14px; }
+.llamly-pro-wrap .lp-price__amount strong { display: block; font-size: 46px; line-height: 1.05; font-weight: 700; letter-spacing: -.01em; color: var(--lp-text); font-variant-numeric: tabular-nums; }
+.llamly-pro-wrap .lp-price__amount strong span { margin-left: 4px; font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--lp-text-3); }
+/* F8: price per site per month, then "Billed annually" in bold with the yearly total (prices per month, billed annually). */
+.llamly-pro-wrap .lp-price__per-site { margin: 6px 0 0; font-size: 13px; color: var(--lp-text-3); font-variant-numeric: tabular-nums; }
+.llamly-pro-wrap .lp-price__billed { margin: 4px 0 20px; font-size: 13px; line-height: 1.45; color: var(--lp-text-3); font-variant-numeric: tabular-nums; }
+.llamly-pro-wrap .lp-price__billed strong { font-weight: 700; color: var(--lp-text); }
+.llamly-pro-wrap .lp-price__buy { align-self: stretch; margin-top: auto; min-height: 46px; padding: 0 20px; font-size: 15px; background: #fff; border-color: var(--lp-ink); }
+.llamly-pro-wrap .lp-price__buy:hover, .llamly-pro-wrap .lp-price__buy:focus { background: #f0fdf8; border-color: var(--lp-ink); }
+.llamly-pro-wrap .lp-price--featured .lp-price__buy { background: var(--lp-emerald); border-color: var(--lp-emerald); }
+.llamly-pro-wrap .lp-price--featured .lp-price__buy:hover, .llamly-pro-wrap .lp-price--featured .lp-price__buy:focus { background: var(--lp-emerald-hover); border-color: var(--lp-emerald-hover); }
+
+/* Guarantee: same block and same text as today, at the width of the plans, next to the Buy buttons. */
+.llamly-pro-wrap .lp-guarantee { display: flex; align-items: center; gap: 20px; max-width: 900px; margin: 40px auto 0; padding: 20px 24px;
+	background: #fff; border: 1px solid var(--lp-border); border-left: 4px solid var(--lp-emerald); border-radius: 8px; }
+.llamly-pro-wrap .lp-guarantee__badge { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%;
+	background: var(--lp-ink); color: var(--lp-emerald); box-shadow: 0 0 0 4px rgba(46, 230, 166, .25); line-height: 1; }
+.llamly-pro-wrap .lp-guarantee__badge strong { font-size: 30px; font-weight: 700; }
+.llamly-pro-wrap .lp-guarantee__badge span { margin-top: 2px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.llamly-pro-wrap h2.lp-guarantee__title { margin: 0 0 4px; font-size: 18px; line-height: 1.3; font-weight: 700; color: var(--lp-text); }
+.llamly-pro-wrap .lp-guarantee p { font-size: 14px; line-height: 1.55; color: var(--lp-text-2); }
+.llamly-pro-wrap .lp-note { display: flex; align-items: flex-start; justify-content: center; gap: 8px; max-width: 720px; margin: 20px auto 0; font-size: 13px; line-height: 1.5; color: var(--lp-text-3); }
+.llamly-pro-wrap .lp-note .lp-ico { margin-top: 1px; }
+
+/* 3 · What every plan includes: the Llamly Pro modules. */
+.llamly-pro-wrap .lp-includes { padding: 44px var(--lp-pad); }
+.llamly-pro-wrap .lp-modules { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; max-width: 1040px; margin: 32px auto 0; }
+.llamly-pro-wrap .lp-module__icon { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin: 0 0 12px; border-radius: 8px;
+	background: var(--lp-emerald-soft); color: var(--lp-emerald-text); }
+.llamly-pro-wrap .lp-module h3 { margin: 0 0 4px; font-size: 15px; line-height: 1.4; font-weight: 600; color: var(--lp-text); }
+.llamly-pro-wrap .lp-module p { font-size: 14px; line-height: 1.55; color: #50575e; }
+
+/* 4 · FAQ: open answers, two columns, hairlines instead of six boxes. */
+.llamly-pro-wrap .lp-faq { padding: 44px var(--lp-pad) 48px; border-top: 1px solid var(--lp-line); }
+.llamly-pro-wrap .lp-faq__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; max-width: 1040px; margin: 28px auto 0; }
+.llamly-pro-wrap .lp-faq__item { padding: 18px 0; border-top: 1px solid var(--lp-line); }
+.llamly-pro-wrap .lp-faq__item h3 { margin: 0 0 6px; font-size: 15px; line-height: 1.4; font-weight: 600; color: var(--lp-text); }
+.llamly-pro-wrap .lp-faq__item p { font-size: 14px; line-height: 1.55; color: var(--lp-text-2); }
+
+/* 5 · Closing: back to the plans. The llama with the laptop is the one of the upgrade card. */
+.llamly-pro-wrap .lp-final { position: relative; padding: 40px var(--lp-pad); text-align: center; background: var(--lp-ink); overflow: hidden; }
+.llamly-pro-wrap .lp-final__llama { position: absolute; left: 48px; bottom: 0; width: 124px; height: auto; }
+.llamly-pro-wrap h2.lp-final__title { margin: 0 0 20px; font-size: 26px; line-height: 1.25; font-weight: 700; color: #fff; text-wrap: balance; }
+.llamly-pro-wrap .lp-final .lp-btn:focus-visible { box-shadow: 0 0 0 2px var(--lp-ink), 0 0 0 4px var(--lp-emerald); }
+.llamly-pro-wrap .lp-final__note { margin: 12px 0 0; font-size: 13px; color: #c9f7e6; }
+
+@media (max-width: 960px) {
+  .llamly-pro-wrap .lp-modules { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 32px; max-width: 720px; }
+  .llamly-pro-wrap .lp-final__llama { left: 20px; width: 104px; }
+}
+/* The admin breakpoint: one column in the hero; the plans still fit side by side because the cards are short. */
 @media (max-width: 782px) {
-  .llamly .lp-hero { flex-direction: column; align-items: flex-start; padding: var(--ll-5); }
-  .llamly .lp-plans { grid-template-columns: 1fr; }
-  .llamly-pro-wrap .ll-main { padding: var(--ll-5) var(--ll-4) var(--ll-8); }
+  .llamly-pro-wrap { --lp-pad: 24px; padding: 16px 10px 24px 12px; }
+  .llamly-pro-wrap .lp-hero { padding: 28px var(--lp-pad) 32px; }
+  .llamly-pro-wrap h1.lp-hero__title { font-size: 28px; }
+  .llamly-pro-wrap .lp-hero__body { grid-template-columns: minmax(0, 1fr); gap: 28px; max-width: 640px; margin-top: 28px; }
+  .llamly-pro-wrap .lp-band { padding: 32px var(--lp-pad) 36px; scroll-margin-top: 46px; }
+  .llamly-pro-wrap h2.lp-sec-title, .llamly-pro-wrap h2.lp-final__title { font-size: 22px; }
+  .llamly-pro-wrap .lp-plans { gap: 12px; padding-top: 36px; }
+  .llamly-pro-wrap .lp-price { padding: 20px 16px; }
+  .llamly-pro-wrap .lp-price--featured { padding-top: 32px; padding-bottom: 32px; }
+  .llamly-pro-wrap .lp-price__amount strong { font-size: 40px; }
+  .llamly-pro-wrap .lp-includes { padding: 36px var(--lp-pad); }
+  .llamly-pro-wrap .lp-faq { padding: 36px var(--lp-pad) 40px; }
+  .llamly-pro-wrap .lp-faq__grid { grid-template-columns: minmax(0, 1fr); }
+  .llamly-pro-wrap .lp-final { padding: 32px var(--lp-pad); }
+}
+/* Phones: each plan becomes a row (sites and price, then the button), so the three plans stay in one screen. */
+@media (max-width: 600px) {
+  .llamly-pro-wrap { --lp-pad: 20px; }
+  .llamly-pro-wrap h1.lp-hero__title { font-size: 26px; }
+  .llamly-pro-wrap .lp-hero__cta .lp-btn { width: 100%; }
+  .llamly-pro-wrap .lp-plans { grid-template-columns: minmax(0, 1fr); padding-top: 24px; }
+  .llamly-pro-wrap .lp-price, .llamly-pro-wrap .lp-price--featured { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: center;
+	margin: 0; padding: 20px; text-align: left; }
+  .llamly-pro-wrap .lp-price--featured { padding-top: 26px; }
+  .llamly-pro-wrap h3.lp-price__sites { grid-column: 1; grid-row: 1; margin: 0; }
+  .llamly-pro-wrap .lp-price__per-site { grid-column: 1; grid-row: 2; margin: 2px 0 0; }
+  .llamly-pro-wrap .lp-price__billed { grid-column: 1; grid-row: 3; margin: 2px 0 0; }
+  .llamly-pro-wrap .lp-price__amount { grid-column: 2; grid-row: 1 / span 3; text-align: right; }
+  .llamly-pro-wrap .lp-price__amount strong { font-size: 32px; }
+  .llamly-pro-wrap .lp-price__buy { grid-column: 1 / -1; margin-top: 16px; }
+  .llamly-pro-wrap .lp-guarantee { flex-direction: column; text-align: center; padding: 24px 20px; margin-top: 24px; }
+  .llamly-pro-wrap .lp-note { text-align: left; }
+  .llamly-pro-wrap .lp-modules { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .llamly-pro-wrap .lp-module { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 14px; align-items: start; }
+  .llamly-pro-wrap .lp-module__icon { grid-row: 1 / span 2; margin: 0; }
+  .llamly-pro-wrap .lp-final__llama { display: none; }
+  .llamly-pro-wrap .lp-final .lp-btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .llamly-pro-wrap * { transition: none !important; }
 }
